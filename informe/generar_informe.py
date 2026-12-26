@@ -17,8 +17,28 @@ EVIDENCIA = os.path.join(RAIZ, "evidencias", "pruebas_api.txt")
 SALIDA_DOCX = os.path.join(BASE, "Informe_Actividad6_DAW_Panezo_Borys.docx")
 
 REPO_URL = "https://github.com/Eleryusaki01/actividad6-microservicios-daw"
+LOGO_UTM = os.path.join(RAIZ, "evidencias", "logo_utm.png")
+DIAGRAMA = os.path.join(RAIZ, "evidencias", "diagrama_arquitectura.png")
+
+# Paleta de colores tomada del escudo de la UTM (Patria, Tecnica, Cultura)
+AZUL = RGBColor(0x00, 0x90, 0xD0)
+VERDE = RGBColor(0x10, 0x90, 0x40)
+AMARILLO = RGBColor(0xF2, 0xC8, 0x1A)
+ROJO = RGBColor(0xD0, 0x20, 0x20)
+AZUL_HEX = "0090D0"
+VERDE_HEX = "109040"
 
 doc = Document()
+
+
+def fondo_celda(celda, color_hex):
+    """Aplica un color de fondo (sombreado) a una celda de tabla."""
+    propiedades = celda._tc.get_or_add_tcPr()
+    sombreado = OxmlElement("w:shd")
+    sombreado.set(qn("w:val"), "clear")
+    sombreado.set(qn("w:color"), "auto")
+    sombreado.set(qn("w:fill"), color_hex)
+    propiedades.append(sombreado)
 
 # ------------------------------------------------------------------ #
 # Configuracion de pagina: margenes 2.54 cm y fuente Times New Roman 12
@@ -60,7 +80,7 @@ agregar_numero_pagina(encabezado)
 
 
 def p(texto="", negrita=False, centrado=False, cursiva=False, espacio=2.0,
-      tam=12, sangria=0.0):
+      tam=12, sangria=0.0, color=None):
     """Agrega un parrafo con el formato APA indicado."""
     par = doc.add_paragraph()
     par.paragraph_format.line_spacing = espacio
@@ -74,11 +94,14 @@ def p(texto="", negrita=False, centrado=False, cursiva=False, espacio=2.0,
     run.italic = cursiva
     run.font.size = Pt(tam)
     run.font.name = "Times New Roman"
+    if color is not None:
+        run.font.color.rgb = color
     return par
 
 
 def titulo_nivel(texto, nivel=1):
-    """Titulo APA: nivel 1 centrado y negrita; nivel 2 alineado a la izquierda."""
+    """Titulo APA: nivel 1 centrado y negrita; nivel 2 alineado a la izquierda.
+    Se usa la paleta del escudo de la UTM para dar color a los titulos."""
     par = doc.add_paragraph()
     par.paragraph_format.line_spacing = 2.0
     par.paragraph_format.space_before = Pt(12)
@@ -88,6 +111,7 @@ def titulo_nivel(texto, nivel=1):
     run.bold = True
     run.font.size = Pt(12)
     run.font.name = "Times New Roman"
+    run.font.color.rgb = AZUL if nivel == 1 else VERDE
     return par
 
 
@@ -116,6 +140,8 @@ def tabla(encabezados, filas, anchos=None, tam=10):
         run.bold = True
         run.font.size = Pt(tam)
         run.font.name = "Times New Roman"
+        run.font.color.rgb = RGBColor(0xFF, 0xFF, 0xFF)
+        fondo_celda(hdr[i], AZUL_HEX)
     for fila in filas:
         celdas = t.add_row().cells
         for i, val in enumerate(fila):
@@ -135,28 +161,28 @@ def tabla(encabezados, filas, anchos=None, tam=10):
 # ================================================================== #
 # PORTADA
 # ================================================================== #
-for _ in range(2):
-    p("")
-p("UNIVERSIDAD TÉCNICA DE MANABÍ", negrita=True, centrado=True)
+# Logo de la Universidad Tecnica de Manabi en la parte superior
+par_logo = doc.add_paragraph()
+par_logo.alignment = WD_ALIGN_PARAGRAPH.CENTER
+par_logo.paragraph_format.space_after = Pt(6)
+par_logo.add_run().add_picture(LOGO_UTM, width=Cm(3.2))
+
+p("UNIVERSIDAD TÉCNICA DE MANABÍ", negrita=True, centrado=True, color=AZUL)
 p("Facultad de Ciencias Informáticas", centrado=True)
 p("Carrera: Tecnologías de la Información", centrado=True)
 p("Modalidad en línea", centrado=True)
 p("")
-p("")
-p("Desarrollo de Aplicaciones Web", negrita=True, centrado=True)
+p("Desarrollo de Aplicaciones Web", negrita=True, centrado=True, color=VERDE)
 p("Docente: Manuel Geovanny Bravo Pico", centrado=True)
 p("")
-p("")
-p("Actividad #6", negrita=True, centrado=True)
+p("Actividad #6", negrita=True, centrado=True, color=ROJO)
 p("Aplicación Web con Arquitectura de Microservicios", negrita=True, centrado=True)
 p("Unidad 3", centrado=True)
-p("")
 p("")
 p("Estudiante: Borys Alexy Panezo Guerrero", centrado=True)
 p("Cédula: 1313420133", centrado=True)
 p("Correo: b.panezo0133@utm.edu.ec", centrado=True)
 p("Grupo Moodle: APP_F", centrado=True)
-p("")
 p("")
 p("Diciembre de 2026", centrado=True)
 
@@ -191,25 +217,14 @@ p("La solución se compone de tres microservicios independientes (Usuarios, Libr
   "peticiones HTTP para validar la información antes de registrar un préstamo.",
   sangria=1.27, espacio=2.0)
 
+doc.add_page_break()
 titulo_nivel("Diagrama de la arquitectura", 2)
-mono(
-    "                    +-------------------------+\n"
-    "                    |   Frontend Web (8080)   |\n"
-    "                    |   HTML + JavaScript     |\n"
-    "                    +-----------+-------------+\n"
-    "        +-----------------------+--------------------+\n"
-    "        |  fetch() APIs REST    |                    |\n"
-    "        v                       v                    v\n"
-    " +---------------+      +---------------+    +------------------+\n"
-    " |   Usuarios    |      |    Libros     |    |    Prestamos     |\n"
-    " |   :5001       |      |    :5002      |    |    :5003         |\n"
-    " |  usuarios.db  |      |   libros.db   |    | prestamos.db     |\n"
-    " +-------+-------+      +-------^-------+    +--------+---------+\n"
-    "         ^                      |                     |\n"
-    "         +---------- HTTP ------+-------- HTTP -------+\n"
-    "        Prestamos valida usuario (existe) y libro\n"
-    "        (disponible) via HTTP antes de registrar\n"
-)
+p("Figura 1", negrita=True)
+p("Diagrama de la arquitectura de microservicios de la biblioteca", cursiva=True)
+par_fig = doc.add_paragraph()
+par_fig.alignment = WD_ALIGN_PARAGRAPH.CENTER
+par_fig.paragraph_format.space_after = Pt(6)
+par_fig.add_run().add_picture(DIAGRAMA, width=Cm(15.5))
 p("")
 
 titulo_nivel("Microservicio de Usuarios", 2)
@@ -453,6 +468,9 @@ ARCHIVOS_DRIVE = [
     ("Script de arranque (run_all.sh)", "https://drive.google.com/open?id=1sk-kY94YreIviWhJ-pWAbCdQw87-HsCT"),
     ("Dependencias (requirements.txt)", "https://drive.google.com/open?id=1-DskWWg__bFB-OamBras9rhLynzDnM6k"),
     ("Generador del informe (generar_informe.py)", "https://drive.google.com/open?id=12bYd5nCgXO3B9KQTK3NywjyYzIXS82ml"),
+    ("Diagrama de arquitectura (diagrama_arquitectura.png)", "https://drive.google.com/open?id=1LQw8bPsfWU1ooLqWEnAjLFRw8O8J1KeG"),
+    ("Generador del diagrama (generar_diagrama.py)", "https://drive.google.com/open?id=1OaTYcS29BgsFnpoPCtg_c1asvoCRqhxW"),
+    ("Logotipo institucional (logo_utm.png)", "https://drive.google.com/open?id=1R7VkUGaEKxnJtqTRR-K_yrXm-VkRP2Ah"),
     ("Proyecto completo comprimido (ZIP)", "https://drive.google.com/open?id=1wlXL0zqr7SJWzVKSL9GLcGaF8slO-wjU"),
 ]
 
@@ -503,6 +521,8 @@ for i, h in enumerate(["Archivo / recurso", "Enlace en Google Drive"]):
     run.bold = True
     run.font.size = Pt(10)
     run.font.name = "Times New Roman"
+    run.font.color.rgb = RGBColor(0xFF, 0xFF, 0xFF)
+    fondo_celda(cab[i], AZUL_HEX)
 
 celda = tab.add_row().cells
 celda[0].text = ""

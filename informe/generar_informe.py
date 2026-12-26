@@ -16,7 +16,7 @@ RAIZ = os.path.dirname(BASE)
 EVIDENCIA = os.path.join(RAIZ, "evidencias", "pruebas_api.txt")
 SALIDA_DOCX = os.path.join(BASE, "Informe_Actividad6_DAW_Panezo_Borys.docx")
 
-REPO_URL = "https://github.com/JBorys687/actividad6-microservicios-daw"
+REPO_URL = "https://github.com/Eleryusaki01/actividad6-microservicios-daw"
 
 doc = Document()
 

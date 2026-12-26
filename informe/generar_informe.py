@@ -4,6 +4,7 @@ en formato APA 7 (.docx) y luego se convierte a PDF con LibreOffice.
 """
 
 import os
+import re
 from docx import Document
 from docx.shared import Pt, Cm, RGBColor
 from docx.enum.text import WD_ALIGN_PARAGRAPH
@@ -112,6 +113,68 @@ def titulo_nivel(texto, nivel=1):
     run.font.size = Pt(12)
     run.font.name = "Times New Roman"
     run.font.color.rgb = AZUL if nivel == 1 else VERDE
+    return par
+
+
+def anadir_hipervinculo(parrafo, url, texto, tam_pt=8):
+    """Inserta un hipervínculo (clickable) en un párrafo de Word."""
+    part = parrafo.part
+    r_id = part.relate_to(
+        url,
+        "http://schemas.openxmlformats.org/officeDocument/2006/relationships/hyperlink",
+        is_external=True,
+    )
+    enlace = OxmlElement("w:hyperlink")
+    enlace.set(qn("r:id"), r_id)
+    run = OxmlElement("w:r")
+    rpr = OxmlElement("w:rPr")
+    rfonts = OxmlElement("w:rFonts")
+    rfonts.set(qn("w:ascii"), "Times New Roman")
+    rfonts.set(qn("w:hAnsi"), "Times New Roman")
+    rpr.append(rfonts)
+    color = OxmlElement("w:color")
+    color.set(qn("w:val"), "0563C1")
+    rpr.append(color)
+    sub = OxmlElement("w:u")
+    sub.set(qn("w:val"), "single")
+    rpr.append(sub)
+    tam = OxmlElement("w:sz")
+    tam.set(qn("w:val"), str(int(tam_pt * 2)))
+    rpr.append(tam)
+    run.append(rpr)
+    txt = OxmlElement("w:t")
+    txt.text = texto
+    run.append(txt)
+    enlace.append(run)
+    parrafo._p.append(enlace)
+
+
+def p_con_enlaces(texto, negrita=False, centrado=False, cursiva=False, espacio=2.0,
+                  tam=12, sangria=0.0, sangria_francesa=0.0, color=None):
+    """Agrega un párrafo convirtiendo automáticamente las URLs en enlaces clicables."""
+    par = doc.add_paragraph()
+    par.paragraph_format.line_spacing = espacio
+    par.paragraph_format.space_after = Pt(0)
+    if centrado:
+        par.alignment = WD_ALIGN_PARAGRAPH.CENTER
+    if sangria:
+        par.paragraph_format.first_line_indent = Cm(sangria)
+    if sangria_francesa:
+        par.paragraph_format.left_indent = Cm(sangria_francesa)
+        par.paragraph_format.first_line_indent = Cm(-sangria_francesa)
+    for parte in re.split(r"(https?://\S+)", texto):
+        if not parte:
+            continue
+        if re.match(r"https?://", parte):
+            anadir_hipervinculo(par, parte, parte, tam_pt=tam)
+        else:
+            run = par.add_run(parte)
+            run.bold = negrita
+            run.italic = cursiva
+            run.font.size = Pt(tam)
+            run.font.name = "Times New Roman"
+            if color is not None:
+                run.font.color.rgb = color
     return par
 
 
@@ -404,7 +467,7 @@ p("")
 titulo_nivel("Enlace al Repositorio Git", 1)
 p("El código fuente completo (microservicios, frontend, pruebas e informe) está "
   "disponible en el siguiente repositorio de GitHub:", sangria=1.27, espacio=2.0)
-p(REPO_URL, centrado=True, espacio=2.0)
+p_con_enlaces(REPO_URL, centrado=True, espacio=2.0)
 
 # ================================================================== #
 # 9. CONCLUSIONES
@@ -422,8 +485,9 @@ p("El frontend web consumió exitosamente las tres APIs, permitiendo realizar to
   "de la devolución de libros).", sangria=1.27, espacio=2.0)
 
 # ================================================================== #
-# 10. REFERENCIAS
+# 10. REFERENCIAS (en su propia hoja, con enlaces clicables)
 # ================================================================== #
+doc.add_page_break()
 titulo_nivel("Referencias", 1)
 for ref in [
     "Flask. (2024). Flask Documentation (3.x). Pallets Projects. https://flask.palletsprojects.com/",
@@ -434,13 +498,7 @@ for ref in [
     "O'Reilly Media.",
     "SQLite. (2024). SQLite documentation. https://www.sqlite.org/docs.html",
 ]:
-    par = doc.add_paragraph()
-    par.paragraph_format.line_spacing = 2.0
-    par.paragraph_format.left_indent = Cm(1.27)
-    par.paragraph_format.first_line_indent = Cm(-1.27)
-    r = par.add_run(ref)
-    r.font.size = Pt(12)
-    r.font.name = "Times New Roman"
+    p_con_enlaces(ref, espacio=2.0, tam=12, sangria_francesa=1.27)
 
 # ================================================================== #
 # ANEXO A: ENLACES A LOS ARCHIVOS DE RESPALDO (Google Drive)
@@ -473,39 +531,6 @@ ARCHIVOS_DRIVE = [
     ("Logotipo institucional (logo_utm.png)", "https://drive.google.com/open?id=1R7VkUGaEKxnJtqTRR-K_yrXm-VkRP2Ah"),
     ("Proyecto completo comprimido (ZIP)", "https://drive.google.com/open?id=1wlXL0zqr7SJWzVKSL9GLcGaF8slO-wjU"),
 ]
-
-
-def anadir_hipervinculo(parrafo, url, texto):
-    """Inserta un hipervínculo (clickable) en un párrafo de Word."""
-    part = parrafo.part
-    r_id = part.relate_to(
-        url,
-        "http://schemas.openxmlformats.org/officeDocument/2006/relationships/hyperlink",
-        is_external=True,
-    )
-    enlace = OxmlElement("w:hyperlink")
-    enlace.set(qn("r:id"), r_id)
-    run = OxmlElement("w:r")
-    rpr = OxmlElement("w:rPr")
-    rfonts = OxmlElement("w:rFonts")
-    rfonts.set(qn("w:ascii"), "Times New Roman")
-    rfonts.set(qn("w:hAnsi"), "Times New Roman")
-    rpr.append(rfonts)
-    color = OxmlElement("w:color")
-    color.set(qn("w:val"), "0563C1")
-    rpr.append(color)
-    sub = OxmlElement("w:u")
-    sub.set(qn("w:val"), "single")
-    rpr.append(sub)
-    tam = OxmlElement("w:sz")
-    tam.set(qn("w:val"), "16")
-    rpr.append(tam)
-    run.append(rpr)
-    txt = OxmlElement("w:t")
-    txt.text = texto
-    run.append(txt)
-    enlace.append(run)
-    parrafo._p.append(enlace)
 
 
 # Tabla de enlaces (Archivo / Enlace)

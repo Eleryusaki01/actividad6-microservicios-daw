@@ -427,5 +427,112 @@ for ref in [
     r.font.size = Pt(12)
     r.font.name = "Times New Roman"
 
+# ================================================================== #
+# ANEXO A: ENLACES A LOS ARCHIVOS DE RESPALDO (Google Drive)
+# ================================================================== #
+doc.add_page_break()
+titulo_nivel("Anexo A", 1)
+p("Enlaces a los archivos que respaldan el desarrollo de la actividad",
+  cursiva=True, centrado=True)
+p("")
+p("Todos los archivos están alojados en Google Drive con acceso público mediante "
+  "enlace. La carpeta completa y cada archivo pueden consultarse en los siguientes "
+  "enlaces:", sangria=1.27, espacio=2.0)
+p("")
+
+ENLACE_CARPETA = "https://drive.google.com/open?id=1ZzpWbGfdQUZ7jhxumCylF4yyhfRRyPZe"
+ARCHIVOS_DRIVE = [
+    ("Informe final (PDF)", "https://drive.google.com/open?id=11KTAAx63zBqW_5ET99bxvwX3DfnAeYol"),
+    ("Informe editable (DOCX)", "https://drive.google.com/open?id=1raHhU7pQ0cdR6btm4RppUX21ielusFXQ"),
+    ("Evidencia de pruebas de las APIs", "https://drive.google.com/open?id=1VRlN54v4eeOeTDyBWfeR4CEqezLskNy1"),
+    ("Microservicio de Usuarios (usuarios/app.py)", "https://drive.google.com/open?id=1_nJ1wk26jSoti8Cpir-fNqtVJ3oyXEYe"),
+    ("Microservicio de Libros (libros/app.py)", "https://drive.google.com/open?id=1jQMdtgmJhnhhAXOxupDJxVQrJyhA3cSR"),
+    ("Microservicio de Préstamos (prestamos/app.py)", "https://drive.google.com/open?id=1X8ihNob3Ze6tZhGPBXYAUgLLrZjWA4Nr"),
+    ("Frontend web (frontend/index.html)", "https://drive.google.com/open?id=1THTAFXWevr--I6T0MzitGhaTGdJd8oKQ"),
+    ("README del proyecto", "https://drive.google.com/open?id=1jUeuSQrkKH31gtqbGe0Q9buImNiaYWQ8"),
+    ("Script de arranque (run_all.sh)", "https://drive.google.com/open?id=1sk-kY94YreIviWhJ-pWAbCdQw87-HsCT"),
+    ("Dependencias (requirements.txt)", "https://drive.google.com/open?id=1-DskWWg__bFB-OamBras9rhLynzDnM6k"),
+    ("Generador del informe (generar_informe.py)", "https://drive.google.com/open?id=12bYd5nCgXO3B9KQTK3NywjyYzIXS82ml"),
+    ("Proyecto completo comprimido (ZIP)", "https://drive.google.com/open?id=1wlXL0zqr7SJWzVKSL9GLcGaF8slO-wjU"),
+]
+
+
+def anadir_hipervinculo(parrafo, url, texto):
+    """Inserta un hipervínculo (clickable) en un párrafo de Word."""
+    part = parrafo.part
+    r_id = part.relate_to(
+        url,
+        "http://schemas.openxmlformats.org/officeDocument/2006/relationships/hyperlink",
+        is_external=True,
+    )
+    enlace = OxmlElement("w:hyperlink")
+    enlace.set(qn("r:id"), r_id)
+    run = OxmlElement("w:r")
+    rpr = OxmlElement("w:rPr")
+    rfonts = OxmlElement("w:rFonts")
+    rfonts.set(qn("w:ascii"), "Times New Roman")
+    rfonts.set(qn("w:hAnsi"), "Times New Roman")
+    rpr.append(rfonts)
+    color = OxmlElement("w:color")
+    color.set(qn("w:val"), "0563C1")
+    rpr.append(color)
+    sub = OxmlElement("w:u")
+    sub.set(qn("w:val"), "single")
+    rpr.append(sub)
+    tam = OxmlElement("w:sz")
+    tam.set(qn("w:val"), "16")
+    rpr.append(tam)
+    run.append(rpr)
+    txt = OxmlElement("w:t")
+    txt.text = texto
+    run.append(txt)
+    enlace.append(run)
+    parrafo._p.append(enlace)
+
+
+# Tabla de enlaces (Archivo / Enlace)
+tab = doc.add_table(rows=1, cols=2)
+tab.style = "Table Grid"
+tab.alignment = WD_TABLE_ALIGNMENT.CENTER
+cab = tab.rows[0].cells
+for i, h in enumerate(["Archivo / recurso", "Enlace en Google Drive"]):
+    cab[i].text = ""
+    para = cab[i].paragraphs[0]
+    para.paragraph_format.line_spacing = 1.0
+    run = para.add_run(h)
+    run.bold = True
+    run.font.size = Pt(10)
+    run.font.name = "Times New Roman"
+
+celda = tab.add_row().cells
+celda[0].text = ""
+pr = celda[0].paragraphs[0]
+pr.paragraph_format.line_spacing = 1.0
+r = pr.add_run("Carpeta completa del proyecto")
+r.bold = True
+r.font.size = Pt(10)
+r.font.name = "Times New Roman"
+celda[1].text = ""
+pr2 = celda[1].paragraphs[0]
+pr2.paragraph_format.line_spacing = 1.0
+anadir_hipervinculo(pr2, ENLACE_CARPETA, ENLACE_CARPETA)
+
+for nombre, url in ARCHIVOS_DRIVE:
+    celda = tab.add_row().cells
+    celda[0].text = ""
+    pr = celda[0].paragraphs[0]
+    pr.paragraph_format.line_spacing = 1.0
+    r = pr.add_run(nombre)
+    r.font.size = Pt(9)
+    r.font.name = "Times New Roman"
+    celda[1].text = ""
+    pr2 = celda[1].paragraphs[0]
+    pr2.paragraph_format.line_spacing = 1.0
+    anadir_hipervinculo(pr2, url, url)
+
+for fila in tab.rows:
+    fila.cells[0].width = Cm(6.5)
+    fila.cells[1].width = Cm(11)
+
 doc.save(SALIDA_DOCX)
 print("DOCX generado:", SALIDA_DOCX)

@@ -1,0 +1,14 @@
+# Python
+__pycache__/
+*.pyc
+
+# Bases de datos SQLite generadas en tiempo de ejecución
+*.db
+
+# Entorno virtual
+venv/
+.venv/
+
+# Archivos temporales / editores
+*.log
+.DS_Store

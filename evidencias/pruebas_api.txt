@@ -1,0 +1,75 @@
+== 1. Registrar usuario (Borys) ==
+{"cedula":"1313420133","creado_en":"2026-12-26T07:55:44.075195+00:00","email":"b.panezo0133@utm.edu.ec","id":1,"nombre":"Borys Panezo"}
+
+HTTP 201
+== 2. Registrar usuario (Ana) ==
+{"cedula":"1300000001","creado_en":"2026-12-26T07:55:44.087740+00:00","email":"ana@utm.edu.ec","id":2,"nombre":"Ana Torres"}
+
+HTTP 201
+== 3. Email duplicado (debe dar 409) ==
+{"error":"Ya existe un usuario con ese email"}
+
+HTTP 409
+== 4. Consultar usuarios registrados ==
+[{"cedula":"1313420133","creado_en":"2026-12-26T07:55:44.075195+00:00","email":"b.panezo0133@utm.edu.ec","id":1,"nombre":"Borys Panezo"},{"cedula":"1300000001","creado_en":"2026-12-26T07:55:44.087740+00:00","email":"ana@utm.edu.ec","id":2,"nombre":"Ana Torres"}]
+
+HTTP 200
+== 5. Registrar libro 1 ==
+{"autor":"Gabriel Garcia Marquez","creado_en":"2026-12-26T07:55:44.118790+00:00","disponible":true,"id":1,"isbn":"978-0060883287","titulo":"Cien anios de soledad"}
+
+HTTP 201
+== 6. Registrar libro 2 ==
+{"autor":"Antoine de Saint-Exupery","creado_en":"2026-12-26T07:55:44.131291+00:00","disponible":true,"id":2,"isbn":"978-0156012195","titulo":"El principito"}
+
+HTTP 201
+== 7. Consultar libros disponibles ==
+[{"autor":"Gabriel Garcia Marquez","creado_en":"2026-12-26T07:55:44.118790+00:00","disponible":true,"id":1,"isbn":"978-0060883287","titulo":"Cien anios de soledad"},{"autor":"Antoine de Saint-Exupery","creado_en":"2026-12-26T07:55:44.131291+00:00","disponible":true,"id":2,"isbn":"978-0156012195","titulo":"El principito"}]
+
+HTTP 200
+== 8. Prestamo con usuario inexistente (debe rechazar 400) ==
+{"error":"El usuario 999 no existe"}
+
+HTTP 400
+== 9. Prestamo con libro inexistente (debe rechazar 400) ==
+{"error":"El libro 999 no existe"}
+
+HTTP 400
+== 10. Prestamo valido (usuario 1, libro 1) ==
+{"estado":"activo","fecha_devolucion":null,"fecha_prestamo":"2026-12-26T07:55:46.322347+00:00","id":1,"libro":{"autor":"Gabriel Garcia Marquez","id":1,"titulo":"Cien anios de soledad"},"libro_id":1,"usuario":{"email":"b.panezo0133@utm.edu.ec","id":1,"nombre":"Borys Panezo"},"usuario_id":1}
+
+HTTP 201
+== 11. Historial de prestamos ==
+[{"estado":"activo","fecha_devolucion":null,"fecha_prestamo":"2026-12-26T07:55:46.322347+00:00","id":1,"libro_id":1,"usuario_id":1}]
+
+HTTP 200
+== 12. Libros disponibles (libro 1 ya no debe aparecer) ==
+[{"autor":"Antoine de Saint-Exupery","creado_en":"2026-12-26T07:55:44.131291+00:00","disponible":true,"id":2,"isbn":"978-0156012195","titulo":"El principito"}]
+
+HTTP 200
+== 13. Prestamo del mismo libro ya prestado (debe rechazar 400) ==
+{"error":"El libro 'Cien anios de soledad' no est\u00e1 disponible"}
+
+HTTP 400
+== 14. Devolver prestamo 1 ==
+{"estado":"devuelto","fecha_devolucion":"2026-12-26T07:55:46.373847+00:00","fecha_prestamo":"2026-12-26T07:55:46.322347+00:00","id":1,"libro_id":1,"usuario_id":1}
+
+HTTP 200
+== 15. Libros disponibles tras devolucion (vuelve el libro 1) ==
+[{"autor":"Gabriel Garcia Marquez","creado_en":"2026-12-26T07:55:44.118790+00:00","disponible":true,"id":1,"isbn":"978-0060883287","titulo":"Cien anios de soledad"},{"autor":"Antoine de Saint-Exupery","creado_en":"2026-12-26T07:55:44.131291+00:00","disponible":true,"id":2,"isbn":"978-0156012195","titulo":"El principito"}]
+
+HTTP 200
+== 16. Historial actualizado ==
+[{"estado":"devuelto","fecha_devolucion":"2026-12-26T07:55:46.373847+00:00","fecha_prestamo":"2026-12-26T07:55:46.322347+00:00","id":1,"libro_id":1,"usuario_id":1}]
+
+HTTP 200
+== 17. Bases de datos independientes por microservicio ==
+-rw-r--r-- 1 borys borys 16384 dic 26 02:55 libros/libros.db
+-rw-r--r-- 1 borys borys 12288 dic 26 02:55 prestamos/prestamos.db
+-rw-r--r-- 1 borys borys 16384 dic 26 02:55 usuarios/usuarios.db
+
+Tabla usuarios (BD usuarios.db):
+['usuarios', 'sqlite_sequence']
+Tabla libros   (BD libros.db):
+['libros', 'sqlite_sequence']
+Tabla prestamos(BD prestamos.db):
+['prestamos', 'sqlite_sequence']

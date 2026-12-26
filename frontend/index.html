@@ -1,0 +1,291 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Biblioteca - Arquitectura de Microservicios</title>
+  <style>
+    /* Estilos basicos de la interfaz (sin frameworks externos) */
+    * { box-sizing: border-box; }
+    body {
+      font-family: 'Segoe UI', Arial, sans-serif;
+      margin: 0; background: #f4f6f9; color: #1f2937;
+    }
+    header {
+      background: #1e3a8a; color: #fff; padding: 18px 24px;
+      display: flex; justify-content: space-between; align-items: center;
+    }
+    header h1 { margin: 0; font-size: 20px; }
+    header .status { font-size: 12px; opacity: .85; }
+    main { max-width: 1000px; margin: 24px auto; padding: 0 16px; }
+    .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 18px; }
+    .card { background: #fff; border-radius: 10px; padding: 18px; box-shadow: 0 1px 6px rgba(0,0,0,.08); }
+    .card h2 { margin-top: 0; font-size: 16px; color: #1e3a8a; }
+    label { display: block; font-size: 13px; margin: 10px 0 4px; font-weight: 600; }
+    input, select {
+      width: 100%; padding: 8px 10px; border: 1px solid #cbd5e1;
+      border-radius: 6px; font-size: 14px;
+    }
+    button {
+      margin-top: 12px; width: 100%; padding: 9px; border: none; border-radius: 6px;
+      background: #1e3a8a; color: #fff; font-weight: 600; cursor: pointer; font-size: 14px;
+    }
+    button:hover { background: #1e40af; }
+    button.secondary { background: #64748b; }
+    button.small { width: auto; margin: 0; padding: 5px 10px; font-size: 12px; }
+    table { width: 100%; border-collapse: collapse; margin-top: 12px; font-size: 13px; }
+    th, td { text-align: left; padding: 8px; border-bottom: 1px solid #e5e7eb; }
+    th { background: #f1f5f9; font-size: 12px; text-transform: uppercase; color: #475569; }
+    .msg { margin-top: 10px; font-size: 13px; padding: 8px 10px; border-radius: 6px; display: none; }
+    .msg.ok { background: #dcfce7; color: #166534; display: block; }
+    .msg.error { background: #fee2e2; color: #991b1b; display: block; }
+    .badge { padding: 2px 8px; border-radius: 10px; font-size: 11px; font-weight: 700; }
+    .badge.activo { background: #dbeafe; color: #1e40af; }
+    .badge.devuelto { background: #dcfce7; color: #166534; }
+    .badge.si { background: #dcfce7; color: #166534; }
+    .badge.no { background: #fee2e2; color: #991b1b; }
+    .section-title { margin: 28px 0 10px; font-size: 18px; color: #1e3a8a; }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>📚 Biblioteca - Microservicios</h1>
+    <span class="status">Usuarios: 5001 · Libros: 5002 · Préstamos: 5003</span>
+  </header>
+
+  <main>
+    <!-- ===================== USUARIOS ===================== -->
+    <div class="grid">
+      <div class="card">
+        <h2>Registrar usuario</h2>
+        <label for="u-nombre">Nombre</label>
+        <input id="u-nombre" placeholder="Ej. Borys Panezo" />
+        <label for="u-email">Email</label>
+        <input id="u-email" type="email" placeholder="Ej. correo@utm.edu.ec" />
+        <label for="u-cedula">Cédula</label>
+        <input id="u-cedula" placeholder="Ej. 1313420133" />
+        <button onclick="registrarUsuario()">Registrar usuario</button>
+        <div id="u-msg" class="msg"></div>
+      </div>
+
+      <div class="card">
+        <h2>Usuarios registrados</h2>
+        <button class="secondary" onclick="cargarUsuarios()">Actualizar lista</button>
+        <table>
+          <thead><tr><th>ID</th><th>Nombre</th><th>Email</th><th>Cédula</th></tr></thead>
+          <tbody id="u-tabla"></tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- ===================== LIBROS ===================== -->
+    <div class="grid" style="margin-top:18px;">
+      <div class="card">
+        <h2>Registrar libro</h2>
+        <label for="l-titulo">Título</label>
+        <input id="l-titulo" placeholder="Ej. Cien años de soledad" />
+        <label for="l-autor">Autor</label>
+        <input id="l-autor" placeholder="Ej. Gabriel García Márquez" />
+        <label for="l-isbn">ISBN</label>
+        <input id="l-isbn" placeholder="Ej. 978-0060883287" />
+        <button onclick="registrarLibro()">Registrar libro</button>
+        <div id="l-msg" class="msg"></div>
+      </div>
+
+      <div class="card">
+        <h2>Libros disponibles</h2>
+        <button class="secondary" onclick="cargarLibrosDisponibles()">Actualizar lista</button>
+        <table>
+          <thead><tr><th>ID</th><th>Título</th><th>Autor</th><th>Disponible</th></tr></thead>
+          <tbody id="l-tabla"></tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- ===================== PRESTAMOS ===================== -->
+    <h2 class="section-title">Préstamos</h2>
+    <div class="grid">
+      <div class="card">
+        <h2>Registrar préstamo</h2>
+        <label for="p-usuario">Usuario</label>
+        <select id="p-usuario"></select>
+        <label for="p-libro">Libro disponible</label>
+        <select id="p-libro"></select>
+        <button onclick="registrarPrestamo()">Registrar préstamo</button>
+        <div id="p-msg" class="msg"></div>
+      </div>
+
+      <div class="card">
+        <h2>Historial de préstamos</h2>
+        <button class="secondary" onclick="cargarPrestamos()">Actualizar lista</button>
+        <table>
+          <thead><tr><th>ID</th><th>Usuario</th><th>Libro</th><th>Fecha</th><th>Estado</th><th></th></tr></thead>
+          <tbody id="p-tabla"></tbody>
+        </table>
+      </div>
+    </div>
+  </main>
+
+  <script>
+    /* ===================================================================
+       URL base de cada microservicio (APIs REST independientes).
+       El frontend consume las tres APIs mediante fetch().
+    =================================================================== */
+    const API_USUARIOS = 'http://localhost:5001';
+    const API_LIBROS = 'http://localhost:5002';
+    const API_PRESTAMOS = 'http://localhost:5003';
+
+    /* Muestra un mensaje de exito o error en la seccion indicada. */
+    function mostrarMsg(id, texto, esError) {
+      const el = document.getElementById(id);
+      el.textContent = texto;
+      el.className = 'msg ' + (esError ? 'error' : 'ok');
+      setTimeout(() => { el.className = 'msg'; }, 4000);
+    }
+
+    /* Escapa texto para insertarlo con seguridad en el HTML. */
+    function escapar(t) {
+      return String(t ?? '').replace(/[&<>"']/g, c => (
+        { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]
+      ));
+    }
+
+    /* ===================== USUARIOS ===================== */
+    async function cargarUsuarios() {
+      const resp = await fetch(`${API_USUARIOS}/api/usuarios`);
+      const usuarios = await resp.json();
+      const tbody = document.getElementById('u-tabla');
+      tbody.innerHTML = usuarios.map(u => `
+        <tr><td>${u.id}</td><td>${escapar(u.nombre)}</td>
+        <td>${escapar(u.email)}</td><td>${escapar(u.cedula)}</td></tr>`).join('');
+      // Rellena el selector de usuarios del formulario de prestamos.
+      const sel = document.getElementById('p-usuario');
+      sel.innerHTML = usuarios.map(u =>
+        `<option value="${u.id}">${escapar(u.nombre)} (#${u.id})</option>`).join('');
+    }
+
+    async function registrarUsuario() {
+      const nombre = document.getElementById('u-nombre').value.trim();
+      const email = document.getElementById('u-email').value.trim();
+      const cedula = document.getElementById('u-cedula').value.trim();
+      const resp = await fetch(`${API_USUARIOS}/api/usuarios`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ nombre, email, cedula })
+      });
+      const data = await resp.json();
+      if (resp.ok) {
+        mostrarMsg('u-msg', `Usuario registrado con ID ${data.id}`, false);
+        document.getElementById('u-nombre').value = '';
+        document.getElementById('u-email').value = '';
+        document.getElementById('u-cedula').value = '';
+        cargarUsuarios();
+      } else {
+        mostrarMsg('u-msg', data.error || 'Error al registrar usuario', true);
+      }
+    }
+
+    /* ===================== LIBROS ===================== */
+    async function cargarLibrosDisponibles() {
+      const resp = await fetch(`${API_LIBROS}/api/libros/disponibles`);
+      const libros = await resp.json();
+      const tbody = document.getElementById('l-tabla');
+      tbody.innerHTML = libros.map(l => `
+        <tr><td>${l.id}</td><td>${escapar(l.titulo)}</td>
+        <td>${escapar(l.autor)}</td>
+        <td><span class="badge ${l.disponible ? 'si' : 'no'}">${l.disponible ? 'Sí' : 'No'}</span></td>
+        </tr>`).join('');
+      // Rellena el selector de libros disponibles del formulario de prestamos.
+      const sel = document.getElementById('p-libro');
+      sel.innerHTML = libros.map(l =>
+        `<option value="${l.id}">${escapar(l.titulo)} (#${l.id})</option>`).join('');
+    }
+
+    async function registrarLibro() {
+      const titulo = document.getElementById('l-titulo').value.trim();
+      const autor = document.getElementById('l-autor').value.trim();
+      const isbn = document.getElementById('l-isbn').value.trim();
+      const resp = await fetch(`${API_LIBROS}/api/libros`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ titulo, autor, isbn })
+      });
+      const data = await resp.json();
+      if (resp.ok) {
+        mostrarMsg('l-msg', `Libro registrado con ID ${data.id}`, false);
+        document.getElementById('l-titulo').value = '';
+        document.getElementById('l-autor').value = '';
+        document.getElementById('l-isbn').value = '';
+        cargarLibrosDisponibles();
+      } else {
+        mostrarMsg('l-msg', data.error || 'Error al registrar libro', true);
+      }
+    }
+
+    /* ===================== PRESTAMOS ===================== */
+    async function cargarPrestamos() {
+      const resp = await fetch(`${API_PRESTAMOS}/api/prestamos`);
+      const prestamos = await resp.json();
+      const usuarios = await (await fetch(`${API_USUARIOS}/api/usuarios`)).json();
+      const libros = await (await fetch(`${API_LIBROS}/api/libros`)).json();
+      // Mapas auxiliares para mostrar nombres en lugar de solo IDs.
+      const mapU = Object.fromEntries(usuarios.map(u => [u.id, u.nombre]));
+      const mapL = Object.fromEntries(libros.map(l => [l.id, l.titulo]));
+      const tbody = document.getElementById('p-tabla');
+      tbody.innerHTML = prestamos.map(p => {
+        const fecha = p.fecha_prestamo ? p.fecha_prestamo.slice(0, 10) : '';
+        const boton = p.estado === 'activo'
+          ? `<button class="small" onclick="devolverPrestamo(${p.id})">Devolver</button>` : '';
+        return `<tr>
+          <td>${p.id}</td>
+          <td>${escapar(mapU[p.usuario_id] || ('#' + p.usuario_id))}</td>
+          <td>${escapar(mapL[p.libro_id] || ('#' + p.libro_id))}</td>
+          <td>${fecha}</td>
+          <td><span class="badge ${p.estado}">${p.estado}</span></td>
+          <td>${boton}</td>
+        </tr>`;
+      }).join('');
+    }
+
+    async function registrarPrestamo() {
+      const usuario_id = parseInt(document.getElementById('p-usuario').value, 10);
+      const libro_id = parseInt(document.getElementById('p-libro').value, 10);
+      const resp = await fetch(`${API_PRESTAMOS}/api/prestamos`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ usuario_id, libro_id })
+      });
+      const data = await resp.json();
+      if (resp.ok) {
+        mostrarMsg('p-msg', `Préstamo #${data.id} registrado correctamente`, false);
+        cargarPrestamos();
+        cargarLibrosDisponibles();
+      } else {
+        mostrarMsg('p-msg', data.error || 'Error al registrar préstamo', true);
+      }
+    }
+
+    async function devolverPrestamo(id) {
+      const resp = await fetch(`${API_PRESTAMOS}/api/prestamos/${id}/devolver`, {
+        method: 'PUT'
+      });
+      const data = await resp.json();
+      if (resp.ok) {
+        mostrarMsg('p-msg', `Préstamo #${id} devuelto`, false);
+        cargarPrestamos();
+        cargarLibrosDisponibles();
+      } else {
+        mostrarMsg('p-msg', data.error || 'Error al devolver', true);
+      }
+    }
+
+    /* Carga inicial de todas las secciones al abrir la pagina. */
+    async function iniciar() {
+      await cargarUsuarios();
+      await cargarLibrosDisponibles();
+      await cargarPrestamos();
+    }
+    iniciar();
+  </script>
+</body>
+</html>
